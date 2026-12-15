@@ -36,6 +36,8 @@
 ---
 
 ## v0.4 — Contacts, Open Discovery & Proximity Rings
+- [ ] Parse `robots.txt` + `sitemap.xml` before crawling to uncover deep opportunity pages (`0` LLM tokens).
+- [ ] Add URL / SSRF safety guard in `fetchHtml` (allow only `http:`/`https:`, block `localhost` and private IPs).
 - [ ] Extract verifiable contacts, emails, and LinkedIn profiles from `/team`, `/about`, `/contact` (`data_state = 'raw'`).
 - [ ] Add zero-cost open web search fallback (e.g., DuckDuckGo / Brave Free Tier) for sparse websites.
 - [ ] Support **Proximity Rings** targeting brief (Local → Regional → International).
@@ -46,6 +48,8 @@
 ## v1.0 & Future Wishlist *(Not Today — Evidence-Gated)*
 - [ ] Outreach & follow-up strategy suggestions tailored to each opportunity family.
 - [ ] **Opportunity Feedback Loop:** log real outcomes (`Discovery → Evaluation → Selection → Action → Outcome → Criteria tuning`).
+- [ ] **Recursive Improvement / Model Escalation:** local model (`0 €/mo`) logs friction/errors (`errors.jsonl`) and periodically consults a frontier cloud model (e.g., Gemini/Claude/GPT) to propose prompt/code upgrades for human approval.
+- [ ] **RSM Agent Anatomy (*Ordo Vivens*):** standardize future agents around the 4 recursive layers (Support/Tools → Processes → Direction → Recursive Feedback).
 - [ ] Graph analysis workflows in Gephi / Kumu / NetworkX (once `edges` has real density).
 - [ ] Promote `Opportunities` to a first-class relational table (only if `v0.3` proves the need).
 - **Exit gate:** full closed loop from discovery to outreach and human outcome feedback.
