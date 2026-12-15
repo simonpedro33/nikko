@@ -1,0 +1,25 @@
+{
+  "name": "nikko",
+  "version": "0.2.0",
+  "description": "Nikko — Local-first diplomatic scout for institutional opportunities (TypeScript + SQLite + Ollama)",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "nikko": "tsx src/index.ts",
+    "init-demo": "tsx src/init-demo.ts",
+    "test-atlas": "tsx src/test-atlas.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

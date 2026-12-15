@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+output/
+.env
+prompts/nikko.local.md
+prompts/niccolo.md
+*.log
+.DS_Store
+Thumbs.db

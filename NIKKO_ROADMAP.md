@@ -1,0 +1,51 @@
+# Nikko — Roadmap & Wishlist (Incremental Releases)
+
+> **Principle:** *Ship small, validate with real evidence, avoid premature architecture.*  
+> Each version unlocks only after the previous one meets its acceptance criteria.
+
+---
+
+## v0.1 — Local-First Scout *(Done)*
+- [x] TypeScript + Node 22 (`node:sqlite` + `cheerio`) + local Ollama (`0 €/mo`).
+- [x] Homepage + high-value subpage crawler (`/programs`, `/grants`, `/calls`, `/events`, etc.).
+- [x] Social link extraction (LinkedIn / X) + structured Markdown dispatch output.
+- [x] Connected to `v_nikko_queue` and `v_nikko_eval_set` views.
+
+---
+
+## v0.2 — Eval, Hardening & Open-Core Release *(Current)*
+- [x] Resilient batch loop (`try/catch` per target so dead URLs don't abort a run).
+- [x] CLI flags: `--offset <n>`, `--model <name>`, `ORDER BY id` reproducibility, non-overwriting output paths, and execution timing.
+- [x] Keep `qwen2.5:14b` as v0.2 baseline (`~23s` on RTX 5080, `0 €/mo`).
+- [ ] Refine prompt with **6 Opportunity Families** (`Funding`, `Investment`, `Residencies`, `Publication`, `Promotion`, `Collaboration`) + entry barrier + strict exclusion of closed calls.
+- [ ] Publish clean Open-Core GitHub repository (`nikko`) excluding `.env`, private DBs, and local prompts.
+- **Exit gate:** 5 institutions evaluated, isolated errors, and zero closed calls classified as actionable.
+
+---
+
+## v0.3 — Institutional Relations Pilot (`edges`) & Minimal Entity Resolution
+*Triggered only after v0.2 exit gate is met.*
+- [ ] Update `v_graph_edges` so `Type = 'affiliated_with'` and job title (`Role`) is a separate attribute.
+- [ ] Extract institutional relationships from `/partners`, `/funders`, `/members`, `/network`.
+- [ ] Controlled `relation_type` catalog (`funds`, `partners_with`, `member_of`, `subsidiary_of`, `organizes`, `affiliated_with`).
+- [ ] Data hygiene rules: URL in `source`, supporting excerpt in `evidence`, observation date in pilot log, canonical ID ordering (`source_id < target_id`) for `undirected` pairs.
+- [ ] Minimal just-in-time entity resolution (normalized web domain + alias check during discovery).
+- [ ] **Controlled autopilot:** auto-insert detected relations as `candidate`/`raw` (separate from `verified`) + periodic small-sample audit.
+- **Exit gate (10–15 institutions):** ≥ 70% acceptance rate AND ≥ 2 new verifiable routes that change a real outreach/follow-up decision.
+
+---
+
+## v0.4 — Contacts, Open Discovery & Proximity Rings
+- [ ] Extract verifiable contacts, emails, and LinkedIn profiles from `/team`, `/about`, `/contact` (`data_state = 'raw'`).
+- [ ] Add zero-cost open web search fallback (e.g., DuckDuckGo / Brave Free Tier) for sparse websites.
+- [ ] Support **Proximity Rings** targeting brief (Local → Regional → International).
+- **Exit gate:** verifiable contacts extracted + 1 full expedition completed across a geographic ring.
+
+---
+
+## v1.0 & Future Wishlist *(Not Today — Evidence-Gated)*
+- [ ] Outreach & follow-up strategy suggestions tailored to each opportunity family.
+- [ ] **Opportunity Feedback Loop:** log real outcomes (`Discovery → Evaluation → Selection → Action → Outcome → Criteria tuning`).
+- [ ] Graph analysis workflows in Gephi / Kumu / NetworkX (once `edges` has real density).
+- [ ] Promote `Opportunities` to a first-class relational table (only if `v0.3` proves the need).
+- **Exit gate:** full closed loop from discovery to outreach and human outcome feedback.
