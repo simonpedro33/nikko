@@ -17,8 +17,8 @@
 - [x] Resilient batch loop (`try/catch` per target so dead URLs don't abort a run).
 - [x] CLI flags: `--offset <n>`, `--model <name>`, `ORDER BY id` reproducibility, non-overwriting output paths, and execution timing.
 - [x] Keep `qwen2.5:14b` as v0.2 baseline (`~23s` on RTX 5080, `0 €/mo`).
-- [ ] Refine prompt with **6 Opportunity Families** (`Funding`, `Investment`, `Residencies`, `Publication`, `Promotion`, `Collaboration`) + entry barrier + strict exclusion of closed calls.
-- [ ] Publish clean Open-Core GitHub repository (`nikko`) excluding `.env`, private DBs, and local prompts.
+- [x] Deterministic JSON mode + UTC date validator & mutual-exclusion filter (`src/validator.ts`) so expired/closed calls never leak into actionable tables.
+- [x] Publish clean Open-Core GitHub repository (`nikko`) excluding `.env`, private DBs, and local prompts.
 - **Exit gate:** 5 institutions evaluated, isolated errors, and zero closed calls classified as actionable.
 
 ---

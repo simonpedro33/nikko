@@ -3,6 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import * as cheerio from "cheerio";
+import {
+  JSON_OUTPUT_CONTRACT,
+  type NikkoRawResponse,
+  validateAndRenderDispatch,
+} from "./validator.js";
 
 const ATLAS_DB_PATH = process.env.ATLAS_DB_PATH || "./data/atlas.db";
 const SCANS_OUTPUT_DIR = process.env.SCANS_OUTPUT_DIR || "./output";
@@ -172,10 +177,10 @@ async function askNikko(
   dossier: DossierResult,
   model: string
 ): Promise<string> {
-  const systemPrompt = loadSystemPrompt();
-  const today = new Date().toISOString().slice(0, 10);
+  const systemPrompt = `${loadSystemPrompt()}\n${JSON_OUTPUT_CONTRACT}`;
+  const todayUtcIso = new Date().toISOString().slice(0, 10);
 
-  const userMessage = `Fecha de hoy: ${today}
+  const userMessage = `Fecha de hoy (UTC): ${todayUtcIso}
 Institución: ${target.name}
 Tipo en Atlas: ${target.type ?? "Por confirmar"}
 Ubicación en Atlas: ${[target.city, target.country].filter(Boolean).join(", ") || "Por confirmar"}
@@ -187,7 +192,7 @@ Contenido real extraído de la web:
 
 ${dossier.text}`;
 
-  console.log(`🧠 Consulting Nikko (${model} via ${LLM_BASE_URL})...`);
+  console.log(`🧠 Consulting Nikko (${model} via ${LLM_BASE_URL}, JSON mode)...`);
 
   const isLocalOllama = LLM_BASE_URL.includes("localhost:11434") || LLM_BASE_URL.includes("127.0.0.1:11434");
 
@@ -197,8 +202,9 @@ ${dossier.text}`;
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           model,
+          format: "json",
           stream: false,
-          options: { temperature: 0.2, num_ctx: 16384 },
+          options: { temperature: 0.1, num_ctx: 16384 },
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userMessage },
@@ -214,7 +220,8 @@ ${dossier.text}`;
         },
         body: JSON.stringify({
           model,
-          temperature: 0.2,
+          temperature: 0.1,
+          response_format: { type: "json_object" },
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userMessage },
@@ -236,7 +243,19 @@ ${dossier.text}`;
   if (!content) {
     throw new Error("Model returned an empty response.");
   }
-  return content;
+
+  const parsed = JSON.parse(content) as NikkoRawResponse;
+  const result = validateAndRenderDispatch(parsed, {
+    url: target.website,
+    linkedin: dossier.linkedin,
+    x: dossier.x,
+    todayUtcIso,
+  });
+
+  console.log(
+    `🛡️ Deterministic UTC validator: ${result.keptCount} actionable kept, ${result.movedToDiscardedCount} expired/conflicting filtered.`
+  );
+  return result.markdown;
 }
 
 function pickFromAtlas(limit: number, offset: number, evalMode: boolean): TargetInstitution[] {
