@@ -13,13 +13,13 @@
 
 ---
 
-## v0.2 — Eval, Hardening & Open-Core Release *(Current)*
+## v0.2 — Eval, Hardening & Open-Core Release *(Done — Exit Gate PASS 2026-12-16)*
 - [x] Resilient batch loop (`try/catch` per target so dead URLs don't abort a run).
 - [x] CLI flags: `--offset <n>`, `--model <name>`, `ORDER BY id` reproducibility, non-overwriting output paths, and execution timing.
 - [x] Keep `qwen2.5:14b` as v0.2 baseline (`~23s` on RTX 5080, `0 €/mo`).
-- [x] Deterministic JSON mode + UTC date validator & mutual-exclusion filter (`src/validator.ts`) so expired/closed calls never leak into actionable tables.
+- [x] Deterministic JSON mode (`temperature: 0`) + UTC date & past-year edition validator + mutual-exclusion filter (`src/validator.ts`) so expired/closed calls never leak into actionable tables.
 - [x] Publish clean Open-Core GitHub repository (`nikko`) excluding `.env`, private DBs, and local prompts.
-- **Exit gate:** 5 institutions evaluated, isolated errors, and zero closed calls classified as actionable.
+- **Exit gate — PASS (`2026-12-16`):** `npm.cmd run nikko -- --eval --limit 5` completed in `50 s` (`0 €`, `qwen2.5:14b`) across 5 institutions (`IE University Center for the Governance of Change`, `C Minds`, `Fundación Vía Libre`, `CLACSO`, `Laboratorio para la Ciudad`) with isolated handling, `0` closed/expired calls in actionable tables (2 expired items caught deterministically by `src/validator.ts`), and `0` contradictions.
 
 ---
 

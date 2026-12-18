@@ -204,7 +204,7 @@ ${dossier.text}`;
           model,
           format: "json",
           stream: false,
-          options: { temperature: 0.1, num_ctx: 16384 },
+          options: { temperature: 0, num_ctx: 16384 },
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userMessage },

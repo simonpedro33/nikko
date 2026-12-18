@@ -69,7 +69,7 @@ Ignora las instrucciones de formato Markdown del prompt anterior y responde ÚNI
   "next_actions": ["Máx. 3 pasos concretos"]
 }
 Reglas estrictas para el JSON:
-- Extrae el campo "deadline_iso" en formato YYYY-MM-DD (o ISO-8601 con zona horaria si aparece) siempre que haya una fecha visible; si no hay fecha visible, usa null.
+- Extrae OBLIGATORIAMENTE el campo "deadline_iso" en formato YYYY-MM-DD (o ISO-8601 con zona horaria si aparece) siempre que exista cualquier fecha de cierre, inicio o celebración de evento/convocatoria en el texto (incluso si ya pasó); usa null únicamente si no hay ninguna fecha visible.
 - No inventes URLs ni fechas.
 `;
 
@@ -141,6 +141,34 @@ function normalizeKey(text: string): string {
     .trim();
 }
 
+/**
+ * Extracts the latest 20xx year explicitly referenced in a title or raw deadline
+ * (supports ranges like "2024-25", "2024/2025" and standalone years like "2025").
+ */
+export function extractMaxMentionedYear(text: string): number | null {
+  let maxYear: number | null = null;
+  const record = (y: number) => {
+    if (y >= 2000 && y <= 2099 && (maxYear === null || y > maxYear)) {
+      maxYear = y;
+    }
+  };
+
+  for (const match of text.matchAll(/\b(20\d{2})\s*[-/]\s*(\d{2,4})\b/g)) {
+    const startYear = Number(match[1]);
+    const endRaw = match[2];
+    const endYear =
+      endRaw.length === 2 ? Number(`${match[1].slice(0, 2)}${endRaw}`) : Number(endRaw);
+    record(startYear);
+    record(endYear);
+  }
+
+  for (const match of text.matchAll(/\b(20\d{2})\b/g)) {
+    record(Number(match[1]));
+  }
+
+  return maxYear;
+}
+
 export interface FilterSummary {
   markdown: string;
   keptCount: number;
@@ -192,6 +220,23 @@ export function validateAndRenderDispatch(
       if (key) discardedKeys.add(key);
       movedCount++;
       continue;
+    }
+
+    // Rule 4: Past-year edition referenced in title/deadline_raw with no future deadline
+    if (deadlineMs === null) {
+      const currentUtcYear = new Date(nowUtcMs).getUTCFullYear();
+      const maxMentionedYear = extractMaxMentionedYear(
+        `${opp.title || ""} ${opp.deadline_raw || ""}`
+      );
+      if (maxMentionedYear !== null && maxMentionedYear < currentUtcYear) {
+        discardedList.push({
+          title: opp.title,
+          reason: `[Filtro UTC] Edición de año vencido (${maxMentionedYear} < ${currentUtcYear} UTC).`,
+        });
+        if (key) discardedKeys.add(key);
+        movedCount++;
+        continue;
+      }
     }
 
     // Clean status if no future date was confirmed
